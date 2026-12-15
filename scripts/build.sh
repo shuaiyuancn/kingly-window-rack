@@ -9,30 +9,80 @@ if [ ! -x "$SCULTA" ]; then
   SCULTA="$(command -v sculta || command -v sculta.exe)"
 fi
 
-mkdir -p out
+MAX_BED_MM=250.0
+MAX_SEG_VOL_MM3=120000.0
+rm -rf out/print
+mkdir -p out/print
 
-# Helper: emit the LOW configuration (base modules only, lower shelf tier at ~220 mm)
+# Helper: emit shared parameters + printable part prototypes (everything above # --- ASSEMBLY ---)
+emit_protos() {
+  sed '/^# --- ASSEMBLY ---/,$d' model/rack.sculta
+}
+
+# Helper: emit the LOW configuration (SEGMENTS = 3 -> 384 mm, lower shelf tier only)
 emit_low() {
-  sed 's/^USE_EXT = 1/USE_EXT = 0/' model/rack.sculta
+  sed 's/^SEGMENTS = 5/SEGMENTS = 3/' model/rack.sculta
   cat <<'EOF'
-del("upright_ext_l")
-del("upright_ext_m")
-del("upright_ext_r")
-del("dowel")
-del("splice_plate")
-del("rail_ext")
-del("shelf_upper")
+del("holder_upper_l")
+del("holder_upper_r")
 del("pin_upper")
+del("slat_upper")
 EOF
 }
 
-echo "=== 1/4 Building tab-bracket (3mf, stl) ==="
-"$SCULTA" eval --strict --scene \
-  --out out/tab-bracket.3mf \
-  --out out/tab-bracket.stl \
-  model/tab-bracket.sculta
+export_print_part() {
+  local name="$1"
+  local expr="$2"
+  echo "--- Exporting out/print/${name}.{3mf,stl} ---"
+  {
+    emit_protos
+    echo ""
+    echo "${name//-/_} = ${expr} | align_z0(0.0)"
+  } | "$SCULTA" eval --strict --scene \
+    --out "out/print/${name}.3mf" \
+    --out "out/print/${name}.stl" \
+    -
+}
 
-echo "=== 2/4 Building rack-low (step, 3mf, glb, png, svg) ==="
+echo "=== 1/5 Exporting print-ready PETG parts to out/print/ ==="
+export_print_part "ladder-segment" "_seg_proto | rot(0, 90, 0)"
+export_print_part "column-foot"    "_foot_proto | rot(0, 90, 0)"
+export_print_part "top-cap-mid"    "_cap_mid_proto | rot(180, 0, 0)"
+export_print_part "top-cap-left"   "_cap_left_proto | rot(180, 0, 0)"
+export_print_part "top-cap-right"  "_cap_right_proto | rot(180, 0, 0)"
+export_print_part "slat-holder"    "_slat_holder_proto"
+
+echo "=== 2/5 Bed-size (<= ${MAX_BED_MM} mm), volume, & manifold inspect check on out/print/*.stl ==="
+for stl in out/print/*.stl; do
+  info="$("$SCULTA" inspect "$stl")"
+  line="$(echo "$info" | grep -m1 'WT=')"
+  echo "  $stl -> $line"
+  if ! echo "$line" | grep -q "WT=ok NM=0 B=0"; then
+    echo "FAIL: $stl is not watertight manifold" >&2
+    exit 1
+  fi
+  dims="$(echo "$line" | sed -n 's/.*size=\[\([0-9.-]*\),\([0-9.-]*\),\([0-9.-]*\)\].*/\1 \2 \3/p')"
+  read -r sx sy sz <<< "$dims"
+  awk -v f="$stl" -v x="$sx" -v y="$sy" -v z="$sz" -v lim="$MAX_BED_MM" 'BEGIN {
+    if (x > lim || y > lim || z > lim) {
+      printf "FAIL: %s exceeds %.1f mm bed limit (size=%.2f x %.2f x %.2f mm)\n", f, lim, x, y, z > "/dev/stderr";
+      exit 1;
+    }
+    printf "  OK: %s fits 250 mm bed (%.2f x %.2f x %.2f mm)\n", f, x, y, z;
+  }'
+  if [ "$stl" = "out/print/ladder-segment.stl" ]; then
+    vol="$(echo "$line" | sed -n 's/.*vol=\([0-9.-]*\).*/\1/p')"
+    awk -v v="$vol" -v lim="$MAX_SEG_VOL_MM3" 'BEGIN {
+      if (v > lim) {
+        printf "FAIL: ladder-segment.stl volume %.2f mm^3 exceeds %.1f mm^3 (120 cm^3) limit\n", v, lim > "/dev/stderr";
+        exit 1;
+      }
+      printf "  OK: ladder-segment.stl volume %.2f mm^3 (%.2f cm^3 <= 120 cm^3)\n", v, v / 1000.0;
+    }'
+  fi
+done
+
+echo "=== 3/5 Building rack-low (step, 3mf, glb, png, svg) ==="
 emit_low | "$SCULTA" eval --strict --scene \
   --out out/rack-low.step \
   --out out/rack-low.3mf \
@@ -41,7 +91,7 @@ emit_low | "$SCULTA" eval --strict --scene \
   --draw out/rack-low.svg \
   -
 
-echo "=== 3/4 Building rack-tall (step, 3mf, glb, png, svg) ==="
+echo "=== 4/5 Building rack-tall (step, 3mf, glb, png, svg) ==="
 "$SCULTA" eval --strict --scene \
   --out out/rack-tall.step \
   --out out/rack-tall.3mf \
@@ -50,20 +100,29 @@ echo "=== 3/4 Building rack-tall (step, 3mf, glb, png, svg) ==="
   --draw out/rack-tall.svg \
   model/rack.sculta
 
-echo "=== 4/4 Rendering rack-tall-context (with sill + tray, render only) ==="
+echo "=== 5/5 Rendering rack-tall-context (with sill + 335x135x80 tray, render only) ==="
 { cat model/rack.sculta; echo ""; cat model/context.sculta; } | \
   "$SCULTA" render --strict --scene \
     --out out/rack-tall-context.png --size 1200 --view iso \
     -
 
 echo "=== Lint check (rack-tall) ==="
-"$SCULTA" lint --strict --scene model/rack.sculta
+lint_tall="$("$SCULTA" lint --strict --scene model/rack.sculta)"
+echo "$lint_tall" | head -n 10
+if echo "$lint_tall" | grep -q "INTERSECTING"; then
+  echo "FAIL: INTERSECTING pairs in rack-tall" >&2
+  exit 1
+fi
+echo "  OK: 0 INTERSECTING pairs in rack-tall"
 
 echo "=== Lint check (rack-low) ==="
-emit_low | "$SCULTA" lint --strict --scene -
-
-echo "=== Inspect exported tab-bracket.stl ==="
-"$SCULTA" inspect out/tab-bracket.stl
+lint_low="$(emit_low | "$SCULTA" lint --strict --scene -)"
+echo "$lint_low" | head -n 10
+if echo "$lint_low" | grep -q "INTERSECTING"; then
+  echo "FAIL: INTERSECTING pairs in rack-low" >&2
+  exit 1
+fi
+echo "  OK: 0 INTERSECTING pairs in rack-low"
 
 echo "=== Build complete ==="
-ls -lh out/
+ls -lh out/ out/print/
