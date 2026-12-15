@@ -8,7 +8,7 @@ A freestanding, height-adjustable plant rack for a deep windowsill in front of f
 
 ## Test-fit print first
 
-Before committing ~1.75 kg of PETG to a full build, print `out/print/test-fit-plate.3mf` (or `.stl`). It puts six small coupons cut straight from the real part geometry onto one 206 x 180 mm plate with no supports, using about 125 g of PETG (~1.5 to 2 hours on a 256 x 256 printer at 0.20 mm layers, 4 perimeters, 30% gyroid infill).
+Before committing ~1.75 kg of PETG to a full build, print `out/print/test-fit-plate.3mf` (or `.stl`). It puts six small coupons cut straight from the real part geometry onto one 206 x 180 mm plate with no supports, using about 145 g of PETG. Bambu Studio puts it at about 5 h 25 min with the full-strength settings (0.20 mm layers, 4 walls, 30% gyroid infill). The coupons only check dimensions, so 2 walls and 10% infill print them much faster without changing the fit.
 
 ![Top view of the six test-fit coupons arranged on one plate](out/test-fit-plate.png)
 
@@ -87,8 +87,10 @@ All printed parts are laid flat on `Z = 0` in `out/print/` and verified to fit i
 
 Total printed parts, filament, and approximate print time (PETG 1.27 g/cm^3 at ~55% effective fill on a 256 x 256 printer):
 
-- LOW: 19 printed parts, ~1.17 kg PETG (~1.5 spools), ~16 to 21 hours total.
-- TALL: 29 printed parts, ~1.75 kg PETG (~2 spools), ~23 to 30 hours total.
+- LOW: 19 printed parts, ~1.2 to 1.4 kg PETG.
+- TALL: 29 printed parts, ~1.75 to 2.0 kg PETG.
+
+These weights come from part volumes. Times are not listed because the volume-based guess came out about 3 times too short on the test-fit plate. For a real figure, slice one `ladder-segment.3mf` and multiply by the segment count (9 for LOW, 15 for TALL), then add the feet, caps and holders. Expect the TALL build to take a few days of printing.
 
 Recommended PETG slicer settings (0.4 mm nozzle):
 
