@@ -6,6 +6,24 @@ A freestanding, height-adjustable plant rack for a deep windowsill in front of f
 
 ![Window sill with measured depth (19 cm) and water tray length (33.5 cm)](docs/window-sill.webp)
 
+## Test-fit print first
+
+Before committing ~1.75 kg of PETG to a full build, print `out/print/test-fit-plate.3mf` (or `.stl`). It puts six small coupons cut straight from the real part geometry onto one 206 x 180 mm plate with no supports, using about 125 g of PETG (~1.5 to 2 hours on a 256 x 256 printer at 0.20 mm layers, 4 perimeters, 30% gyroid infill).
+
+![Top view of the six test-fit coupons arranged on one plate](out/test-fit-plate.png)
+
+Have these parts on hand when the plate finishes: two M4 x 20 mm bolts with M4 hex nuts, two to four 5 x 20 mm steel dowel pins, a ~60 mm offcut of the 25 x 10.5 mm pine stripwood, and one 3.0 x 10 mm countersunk wood screw.
+
+What each coupon checks, what a good fit feels like, and what to tune in `model/rack.sculta` if it is off:
+
+- `coupon_seg_top` and `coupon_seg_bot` (30 x 180 mm each): slide the tenons into the mortises and bolt through with M4 x 20 mm bolts and hex nuts. The joint should seat home by firm hand pressure with no wobble, the M4 hex nut should press into the trap without spinning, and the bolt should slip cleanly through the bore. Adjust `JOINT_CLEAR` (default `0.3` mm), `M4_CLEAR_R` (default `2.2` mm), or `M4_NUT_R` (default `4.15` mm).
+- `coupon_seg_pins` (48 x 180 mm) and `coupon_slat_holder` (18 x 180 mm): push two 5 x 20 mm steel pins into one row of holes on `coupon_seg_pins`, slide `coupon_slat_holder` onto the pins, then move both pins to the second row 32 mm away. Pins should push in firmly by thumb (no hammer, no rattling). Adjust `PIN_DIA` (default `5.0` mm).
+- `coupon_slat_holder` stripwood pockets: drop the 60 mm pine offcut into all three pockets and check a 3.0 x 10 mm wood screw through the 3 mm floor. The wood should seat down to the floor with slight side play (no forcing or splitting the divider walls) and the screw tip should stop 3.5 mm short of the slat top. Adjust `HOLDER_SLAT_GAP` (default `0.3` mm) or `SLAT_W` (default `25.0` mm).
+- `coupon_top_cap` (40 x 54 mm): test the cap mortise on `coupon_seg_top` and check that the back M4 bolt head sits recessed inside the 4 mm glass tab counterbore so a VHB pad lies flat over it. Adjust `JOINT_CLEAR` if the mortise is tight.
+- `coupon_foot` (32 x 50 mm): test the foot tenon in `coupon_seg_bot` with an M4 bolt and check that your stick-on rubber or felt pad sits cleanly in the 1.5 mm underside recess.
+
+After changing any tolerance parameter, re-run `bash scripts/build.sh` to update both the test plate and all full parts together.
+
 ## Measured and estimated dimensions
 
 Two measurements came from a tape measure on the sill, and one came from scaling the photo.
@@ -152,4 +170,5 @@ This evaluates all models in strict manifold mode (`--strict`), checks that ever
 - `out/rack-low.{step,3mf,glb,png,svg}`
 - `out/rack-tall.{step,3mf,glb,png,svg}`
 - `out/rack-tall-context.png`
-- `out/print/{ladder-segment,column-foot,top-cap-mid,top-cap-left,top-cap-right,slat-holder}.{3mf,stl}`
+- `out/test-fit-plate.png`
+- `out/print/{ladder-segment,column-foot,top-cap-mid,top-cap-left,top-cap-right,slat-holder,test-fit-plate}.{3mf,stl}`

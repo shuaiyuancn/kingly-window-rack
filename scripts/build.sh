@@ -124,5 +124,40 @@ if echo "$lint_low" | grep -q "INTERSECTING"; then
 fi
 echo "  OK: 0 INTERSECTING pairs in rack-low"
 
+echo "=== 6/6 Building test-fit plate (3mf, stl, top-view png) ==="
+{ emit_protos; echo ""; cat model/test-fit.sculta; } | \
+  "$SCULTA" eval --strict --scene \
+    --out out/print/test-fit-plate.3mf \
+    --out out/print/test-fit-plate.stl \
+    --render out/test-fit-plate.png --size 1024 --view top \
+    -
+
+echo "=== Test-fit plate bed-size (<= 230 mm) & manifold inspect ==="
+tf_info="$("$SCULTA" inspect out/print/test-fit-plate.stl)"
+tf_line="$(echo "$tf_info" | grep -m1 'WT=')"
+echo "  out/print/test-fit-plate.stl -> $tf_line"
+if ! echo "$tf_line" | grep -q "WT=ok NM=0 B=0"; then
+  echo "FAIL: out/print/test-fit-plate.stl is not watertight manifold" >&2
+  exit 1
+fi
+tf_dims="$(echo "$tf_line" | sed -n 's/.*size=\[\([0-9.-]*\),\([0-9.-]*\),\([0-9.-]*\)\].*/\1 \2 \3/p')"
+read -r tfx tfy tfz <<< "$tf_dims"
+awk -v x="$tfx" -v y="$tfy" -v z="$tfz" 'BEGIN {
+  if (x > 230.0 || y > 230.0 || z > 250.0) {
+    printf "FAIL: test-fit-plate exceeds 230x230 mm limit (size=%.2f x %.2f x %.2f mm)\n", x, y, z > "/dev/stderr";
+    exit 1;
+  }
+  printf "  OK: test-fit-plate fits 230x230 mm limit (%.2f x %.2f x %.2f mm)\n", x, y, z;
+}'
+
+echo "=== Lint check (test-fit-plate: 0 INTERSECTING, 0 CONTACT) ==="
+lint_tf="$({ emit_protos; echo ""; cat model/test-fit.sculta; } | "$SCULTA" lint --strict --scene -)"
+echo "$lint_tf"
+if echo "$lint_tf" | grep -qE "INTERSECTING|=CONTACT"; then
+  echo "FAIL: coupons intersect or touch on test-fit-plate" >&2
+  exit 1
+fi
+echo "  OK: 0 INTERSECTING and 0 CONTACT pairs on test-fit-plate"
+
 echo "=== Build complete ==="
 ls -lh out/ out/print/

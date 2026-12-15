@@ -1,0 +1,41 @@
+# Minimal test-fit plate for Kingly Window Plant Rack
+# Cuts 6 small test coupons directly from the real part prototypes in model/rack.sculta
+# (streamed ahead of this file by scripts/build.sh) so every tolerance is identical to
+# the full print. All coupons lie flat on Z=0 with >= 10 mm spacing inside 206 x 180 mm.
+
+# Put each source part into its exact support-free print orientation on Z=0
+_tf_seg    = _seg_proto | rot(0, -90, 0) | align_z0(0.0)
+_tf_holder = _slat_holder_proto | rot(0, -90, 0) | align_z0(0.0)
+_tf_cap    = _cap_left_proto | rot(180, 0, 0) | align_z0(0.0)
+_tf_foot   = _foot_proto | rot(0, -90, 0) | align_z0(0.0)
+
+# 1. Segment TOP end (tenons + M4 bolt holes + top rung; 30 x 180 x 20 mm)
+#    _tf_seg spans X=-144..0, Y=-90..+90, Z=0..20 (tenons at X=-144..-128)
+coupon_seg_top = _tf_seg
+  | intersect(box(30.0, 200.0, 40.0, at=(-129.0, 0.0, 10.0)))
+  | align(x, min, 0.0) | align(y, min, 0.0) | align_z0(0.0)
+
+# 2. Segment BOTTOM end (mortises + M4 bolt holes + hex nut traps + bottom rung; 30 x 180 x 20 mm)
+coupon_seg_bot = _tf_seg
+  | intersect(box(30.0, 200.0, 40.0, at=(-15.0, 0.0, 10.0)))
+  | align(x, min, 40.0) | align(y, min, 0.0) | align_z0(0.0)
+
+# 3. Segment PIN slice (two 5 mm pin rows 32 mm apart at Z=88 & Z=120 + top rung; 48 x 180 x 20 mm)
+coupon_seg_pins = _tf_seg
+  | intersect(box(48.0, 200.0, 40.0, at=(-104.0, 0.0, 10.0)))
+  | align(x, min, 80.0) | align(y, min, 0.0) | align_z0(0.0)
+
+# 4. Full slat holder (18 x 180 x 24 mm: 3 stripwood pockets, 3 mm floor, 2x 5 mm pin bores)
+coupon_slat_holder = _tf_holder
+  | align(x, min, 138.0) | align(y, min, 0.0) | align_z0(0.0)
+
+# 5. Top cap end (back 54 mm of top-cap-left: mortise + M4 bolt/nut + glass tab & counterbore; 40 x 54 x 30 mm)
+#    After rot(180,0,0), original Y=+40..+94 maps to Y=-94..-40
+coupon_top_cap = _tf_cap
+  | intersect(box(80.0, 54.0, 40.0, at=(10.0, -67.0, 15.0)))
+  | align(x, min, 166.0) | align(y, min, 0.0) | align_z0(0.0)
+
+# 6. Column foot end (front 50 mm of column-foot: tenon + M4 hole + pad recess; 32 x 50 x 20 mm)
+coupon_foot = _tf_foot
+  | intersect(box(50.0, 50.0, 40.0, at=(-16.0, -65.0, 10.0)))
+  | align(x, min, 166.0) | align(y, min, 68.0) | align_z0(0.0)
