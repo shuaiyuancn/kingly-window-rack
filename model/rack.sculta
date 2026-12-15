@@ -1,7 +1,7 @@
 # Kingly Window Plant Rack — 3D-Printed Modular PETG + Pine Slat Design
 # Freestanding, height-adjustable, no-drill plant rack for a deep windowsill.
 # All structural columns, feet, top caps, and slat holders are 3D-printed in PETG
-# (fits 256x256x256 bed, <= 250 mm max); only the 18x34 mm planed pine shelf slats,
+# (fits 256x256x256 bed, <= 250 mm max); only the 25x10.5 mm planed pine stripwood slats,
 # M4/5 mm/wood-screw hardware, and adhesive pads are bought.
 # All dimensions in mm (Z-up, Z=0 is sill top surface, Y=+95 is window glass plane).
 units("mm")
@@ -38,17 +38,19 @@ CAP_H = 30.0            # Printed top cap body height (matches 30 mm anti-tip ta
 PIN_DIA = 5.0           # Shelf-pin bore diameter
 PIN_PITCH = 32.0        # Vertical hole pitch (4 rows per 128 mm segment)
 
-# Pine slat shelf configuration (4 slats of 18x34 mm laid flat per shelf)
-SLAT_W = 34.0           # Planed pine slat width (Y)
-SLAT_T = 18.0           # Planed pine slat thickness (Z)
-SLAT_COUNT = 4          # Four slats per shelf across 180 mm depth
+# Pine slat shelf configuration (3 slats of 25x10.5 mm stripwood laid flat per shelf)
+SLAT_W = 25.0           # Planed pine stripwood width (Y)
+SLAT_T = 10.5           # Planed pine stripwood thickness (Z)
+SLAT_COUNT = 3          # Three slats per shelf across 180 mm depth (two 52.5 mm gaps)
 SLAT_CLEAR = 2.0        # Total bay length clearance (1 mm each end)
 
 # Printed comb-shaped slat holder (one per shelf end, 180 mm long)
 HOLDER_LEN = 24.0       # Reach into bay along X
-HOLDER_FLOOR = 9.0      # Pocket floor thickness (5 mm pin bore centered at Z=4.5)
-HOLDER_TOOTH_H = 12.0   # Comb divider tooth height above pocket floor (total H=21 mm)
-HOLDER_SLAT_GAP = 0.4   # Side clearance per slat against comb divider teeth
+HOLDER_PIN_Z = 9.0      # Pin boss height at X=0..12 (5 mm pin bore centered at Z=4.5)
+HOLDER_FLOOR = 3.0      # Pocket floor thickness at X=12..24 (Z=6..9 for 3.0x10 mm screws)
+HOLDER_WALL_H = 9.0     # Pocket divider wall height above floor (total H=18 mm)
+HOLDER_WALL_T = 4.0     # Pocket divider wall thickness in Y
+HOLDER_SLAT_GAP = 0.3   # Side clearance per slat in pockets
 
 # Active shelf pin row heights (Z above sill; must match segment pin rows)
 # Foot top Z = 17.0; segment i pin rows = 17 + i*128 + {24, 56, 88, 120}
@@ -66,20 +68,19 @@ TAB_T = 4.0             # PETG wall thickness (4 mm + 1 mm VHB = 5 mm glass gap)
 # =============================================================================
 BAY_W = (SILL_LEN - 3.0 * COL_T) / 2.0      # 560.0 mm at SILL_LEN=1180
 SLAT_L = BAY_W - SLAT_CLEAR                 # 558.0 mm at SILL_LEN=1180
-SLAT_GAP = (COL_D - SLAT_COUNT * SLAT_W) / (SLAT_COUNT - 1.0)  # 14.667 mm
-SLAT_PITCH = SLAT_W + SLAT_GAP              # 48.667 mm center-to-center
+SLAT_GAP = (COL_D - SLAT_COUNT * SLAT_W) / (SLAT_COUNT - 1.0)  # 52.5 mm
+SLAT_PITCH = SLAT_W + SLAT_GAP              # 77.5 mm center-to-center
 
-# Four slat Y centers across -90..+90: -73.0, -24.333, +24.333, +73.0
+# Three slat Y centers across -90..+90: -77.5, 0.0, +77.5
 Y_SLAT_0 = -COL_D / 2.0 + SLAT_W / 2.0
-Y_SLAT_1 = Y_SLAT_0 + SLAT_PITCH
-Y_SLAT_2 = Y_SLAT_0 + 2.0 * SLAT_PITCH
-Y_SLAT_3 = Y_SLAT_0 + 3.0 * SLAT_PITCH
+Y_SLAT_1 = 0.0
+Y_SLAT_2 = +COL_D / 2.0 - SLAT_W / 2.0
 
-# Three comb divider tooth Y centers (midpoints of the 3 gaps): -48.667, 0.0, +48.667
-Y_TOOTH_0 = (Y_SLAT_0 + Y_SLAT_1) / 2.0
-Y_TOOTH_1 = (Y_SLAT_1 + Y_SLAT_2) / 2.0
-Y_TOOTH_2 = (Y_SLAT_2 + Y_SLAT_3) / 2.0
-TOOTH_W = SLAT_GAP - 2.0 * HOLDER_SLAT_GAP  # 13.867 mm
+# Four 4 mm pocket divider wall Y centers (0.3 mm clearance to each 25 mm slat)
+Y_WALL_0 = Y_SLAT_0 + SLAT_W / 2.0 + HOLDER_SLAT_GAP + HOLDER_WALL_T / 2.0  # -62.7
+Y_WALL_1 = Y_SLAT_1 - SLAT_W / 2.0 - HOLDER_SLAT_GAP - HOLDER_WALL_T / 2.0  # -14.8
+Y_WALL_2 = Y_SLAT_1 + SLAT_W / 2.0 + HOLDER_SLAT_GAP + HOLDER_WALL_T / 2.0  # +14.8
+Y_WALL_3 = Y_SLAT_2 - SLAT_W / 2.0 - HOLDER_SLAT_GAP - HOLDER_WALL_T / 2.0  # +62.7
 
 X_L = -SILL_LEN / 2.0 + COL_T / 2.0         # Left column center (-580)
 X_M = 0.0                                   # Middle column center (0)
@@ -181,24 +182,24 @@ _glass_tab_r = box(TAB_W, TAB_T + 1.0, TAB_H, at=(COL_T / 2.0 - TAB_W / 2.0, Y_B
 _side_tab_r = box(TAB_T + 1.0, TAB_W, TAB_H, at=(COL_T / 2.0 + TAB_T / 2.0 - 0.5, Y_FRONT + TAB_W / 2.0, TAB_H / 2.0))
 _cap_right_proto = finish_cap(_cap_raw | add(_glass_tab_r) | add(_side_tab_r))
 
-# --- 4. Comb-shaped pine slat holder (24 x 180 x 21 mm; prints flat on Z=0) ---
+# --- 4. Comb-shaped pine slat holder (24 x 180 x 18 mm; prints flat on X=0 face) ---
 # Symmetric in Y so one STL works on every shelf end (rotate 180 deg in Z for right side).
-# Holds four 18x34 mm pine slat ends at 48.67 mm pitch; plugs into both post 5 mm pin holes;
-# takes four 3.5x16 mm wood screws up through countersunk holes in the pocket floor.
-_holder_base = box(HOLDER_LEN, COL_D, HOLDER_FLOOR, at=(HOLDER_LEN / 2.0, 0.0, HOLDER_FLOOR / 2.0))
-_holder_tooth = box(HOLDER_LEN, TOOTH_W, HOLDER_TOOTH_H + 0.5)
-_holder_pin_bore = cyl(_pin_r, 16.0, segs=24, axis=x)
-_holder_screw_bore = cyl(1.9, HOLDER_FLOOR + 4.0, segs=20)
-_holder_screw_cs = cyl(3.8, 3.5, segs=20)
+# Holds three 25x10.5 mm pine slat ends (0.3 mm clearance) on a 3 mm pocket floor at X=12..24;
+# plugs onto two 5x20 mm steel pins at X=0..12; takes three 3.0x10 mm countersunk wood screws.
+_holder_spine = box(12.0, COL_D, HOLDER_PIN_Z, at=(6.0, 0.0, HOLDER_PIN_Z / 2.0))
+_holder_floor = box(HOLDER_LEN - 11.5, COL_D, HOLDER_FLOOR, at=(11.5 + (HOLDER_LEN - 11.5) / 2.0, 0.0, HOLDER_PIN_Z - HOLDER_FLOOR / 2.0))
+_holder_wall = box(HOLDER_LEN, HOLDER_WALL_T, HOLDER_WALL_H + 0.5)
+_holder_pin_bore = cyl(_pin_r, 14.0, segs=24, axis=x)
+_holder_screw_bore = cyl(1.65, HOLDER_FLOOR + 4.0, segs=20)
 
-_holder_screw_pts = [(16.0, Y_SLAT_0, HOLDER_FLOOR / 2.0), (16.0, Y_SLAT_1, HOLDER_FLOOR / 2.0), (16.0, Y_SLAT_2, HOLDER_FLOOR / 2.0), (16.0, Y_SLAT_3, HOLDER_FLOOR / 2.0)]
-_holder_cs_pts = [(16.0, Y_SLAT_0, 1.25), (16.0, Y_SLAT_1, 1.25), (16.0, Y_SLAT_2, 1.25), (16.0, Y_SLAT_3, 1.25)]
+_holder_wall_pts = [(HOLDER_LEN / 2.0, Y_WALL_0, HOLDER_PIN_Z + HOLDER_WALL_H / 2.0 - 0.25), (HOLDER_LEN / 2.0, Y_WALL_1, HOLDER_PIN_Z + HOLDER_WALL_H / 2.0 - 0.25), (HOLDER_LEN / 2.0, Y_WALL_2, HOLDER_PIN_Z + HOLDER_WALL_H / 2.0 - 0.25), (HOLDER_LEN / 2.0, Y_WALL_3, HOLDER_PIN_Z + HOLDER_WALL_H / 2.0 - 0.25)]
+_holder_screw_pts = [(18.0, Y_SLAT_0, HOLDER_PIN_Z - HOLDER_FLOOR / 2.0), (18.0, Y_SLAT_1, HOLDER_PIN_Z - HOLDER_FLOOR / 2.0), (18.0, Y_SLAT_2, HOLDER_PIN_Z - HOLDER_FLOOR / 2.0)]
 
-_slat_holder_proto = _holder_base
-  | add(_holder_tooth, at=[(HOLDER_LEN / 2.0, Y_TOOTH_0, HOLDER_FLOOR + HOLDER_TOOTH_H / 2.0 - 0.25), (HOLDER_LEN / 2.0, Y_TOOTH_1, HOLDER_FLOOR + HOLDER_TOOTH_H / 2.0 - 0.25), (HOLDER_LEN / 2.0, Y_TOOTH_2, HOLDER_FLOOR + HOLDER_TOOTH_H / 2.0 - 0.25)])
-  | cut(_holder_pin_bore, at=[(7.0, Y_POST_F, HOLDER_FLOOR / 2.0), (7.0, Y_POST_B, HOLDER_FLOOR / 2.0)])
+_slat_holder_proto = _holder_spine
+  | add(_holder_floor)
+  | add(_holder_wall, at=_holder_wall_pts)
+  | cut(_holder_pin_bore, at=[(5.5, Y_POST_F, HOLDER_PIN_Z / 2.0), (5.5, Y_POST_B, HOLDER_PIN_Z / 2.0)])
   | cut(_holder_screw_bore, at=_holder_screw_pts)
-  | cut(_holder_screw_cs, at=_holder_cs_pts)
   | mat("petg_white", color=(0.88, 0.90, 0.91), roughness=0.42)
 
 # --- ASSEMBLY ---
@@ -268,17 +269,17 @@ command_strips = inst(_cmd_proto,
   group="fastening/command", name="command_strip")
 
 # =============================================================================
-# 5. PRINTED SLAT HOLDERS, 5 mm STEEL PINS, AND 18x34 mm PINE SLAT SHELVES
+# 5. PRINTED SLAT HOLDERS, 5 mm STEEL PINS, AND 25x10.5 mm PINE SLAT SHELVES
 # =============================================================================
-_pin_proto = cyl(2.4, 23.0, segs=20, axis=x)
+_pin_proto = cyl(2.4, 20.0, segs=20, axis=x)
   | mat("steel_pin", color=(0.72, 0.75, 0.78), metallic=0.90, roughness=0.25)
 
 _slat_proto = box(SLAT_L, SLAT_W, SLAT_T)
   | mat("pine_slat", color=(0.84, 0.72, 0.53), roughness=0.60)
 
-# Lower shelf tier (Z = SHELF_Z1 = 233 mm -> slat bottom at 237.5, top at 255.5)
-_z1_holder = SHELF_Z1 - HOLDER_FLOOR / 2.0
-_z1_slat = _z1_holder + HOLDER_FLOOR + SLAT_T / 2.0
+# Lower shelf tier (Z = SHELF_Z1 = 233 mm -> slat bottom at 237.5, top at 248.0)
+_z1_holder = SHELF_Z1 - HOLDER_PIN_Z / 2.0
+_z1_slat = _z1_holder + HOLDER_PIN_Z + SLAT_T / 2.0
 
 holders_lower_l = inst(_slat_holder_proto,
   at=[(X_L + COL_T / 2.0, 0.0, _z1_holder), (X_M + COL_T / 2.0, 0.0, _z1_holder)],
@@ -289,23 +290,23 @@ holders_lower_r = inst(_slat_holder_proto | rot(0, 0, 180),
 
 pins_lower = inst(_pin_proto,
   at=[
-    (X_L + COL_T / 2.0 + 2.5, Y_POST_F, SHELF_Z1), (X_L + COL_T / 2.0 + 2.5, Y_POST_B, SHELF_Z1),
-    (X_M - COL_T / 2.0 - 2.5, Y_POST_F, SHELF_Z1), (X_M - COL_T / 2.0 - 2.5, Y_POST_B, SHELF_Z1),
-    (X_M + COL_T / 2.0 + 2.5, Y_POST_F, SHELF_Z1), (X_M + COL_T / 2.0 + 2.5, Y_POST_B, SHELF_Z1),
-    (X_R - COL_T / 2.0 - 2.5, Y_POST_F, SHELF_Z1), (X_R - COL_T / 2.0 - 2.5, Y_POST_B, SHELF_Z1)
+    (X_L + COL_T / 2.0 + 1.0, Y_POST_F, SHELF_Z1), (X_L + COL_T / 2.0 + 1.0, Y_POST_B, SHELF_Z1),
+    (X_M - COL_T / 2.0 - 1.0, Y_POST_F, SHELF_Z1), (X_M - COL_T / 2.0 - 1.0, Y_POST_B, SHELF_Z1),
+    (X_M + COL_T / 2.0 + 1.0, Y_POST_F, SHELF_Z1), (X_M + COL_T / 2.0 + 1.0, Y_POST_B, SHELF_Z1),
+    (X_R - COL_T / 2.0 - 1.0, Y_POST_F, SHELF_Z1), (X_R - COL_T / 2.0 - 1.0, Y_POST_B, SHELF_Z1)
   ],
   group="shelves/lower/pins", name="pin_lower")
 
 slats_lower = inst(_slat_proto,
   at=[
-    (X_BAY_L, Y_SLAT_0, _z1_slat), (X_BAY_L, Y_SLAT_1, _z1_slat), (X_BAY_L, Y_SLAT_2, _z1_slat), (X_BAY_L, Y_SLAT_3, _z1_slat),
-    (X_BAY_R, Y_SLAT_0, _z1_slat), (X_BAY_R, Y_SLAT_1, _z1_slat), (X_BAY_R, Y_SLAT_2, _z1_slat), (X_BAY_R, Y_SLAT_3, _z1_slat)
+    (X_BAY_L, Y_SLAT_0, _z1_slat), (X_BAY_L, Y_SLAT_1, _z1_slat), (X_BAY_L, Y_SLAT_2, _z1_slat),
+    (X_BAY_R, Y_SLAT_0, _z1_slat), (X_BAY_R, Y_SLAT_1, _z1_slat), (X_BAY_R, Y_SLAT_2, _z1_slat)
   ],
   group="shelves/lower", name="slat_lower")
 
-# Upper shelf tier (Z = SHELF_Z2 = 489 mm -> slat bottom at 493.5, top at 511.5; removed in LOW)
-_z2_holder = SHELF_Z2 - HOLDER_FLOOR / 2.0
-_z2_slat = _z2_holder + HOLDER_FLOOR + SLAT_T / 2.0
+# Upper shelf tier (Z = SHELF_Z2 = 489 mm -> slat bottom at 493.5, top at 504.0; removed in LOW)
+_z2_holder = SHELF_Z2 - HOLDER_PIN_Z / 2.0
+_z2_slat = _z2_holder + HOLDER_PIN_Z + SLAT_T / 2.0
 
 holders_upper_l = inst(_slat_holder_proto,
   at=[(X_L + COL_T / 2.0, 0.0, _z2_holder), (X_M + COL_T / 2.0, 0.0, _z2_holder)],
@@ -316,16 +317,16 @@ holders_upper_r = inst(_slat_holder_proto | rot(0, 0, 180),
 
 pins_upper = inst(_pin_proto,
   at=[
-    (X_L + COL_T / 2.0 + 2.5, Y_POST_F, SHELF_Z2), (X_L + COL_T / 2.0 + 2.5, Y_POST_B, SHELF_Z2),
-    (X_M - COL_T / 2.0 - 2.5, Y_POST_F, SHELF_Z2), (X_M - COL_T / 2.0 - 2.5, Y_POST_B, SHELF_Z2),
-    (X_M + COL_T / 2.0 + 2.5, Y_POST_F, SHELF_Z2), (X_M + COL_T / 2.0 + 2.5, Y_POST_B, SHELF_Z2),
-    (X_R - COL_T / 2.0 - 2.5, Y_POST_F, SHELF_Z2), (X_R - COL_T / 2.0 - 2.5, Y_POST_B, SHELF_Z2)
+    (X_L + COL_T / 2.0 + 1.0, Y_POST_F, SHELF_Z2), (X_L + COL_T / 2.0 + 1.0, Y_POST_B, SHELF_Z2),
+    (X_M - COL_T / 2.0 - 1.0, Y_POST_F, SHELF_Z2), (X_M - COL_T / 2.0 - 1.0, Y_POST_B, SHELF_Z2),
+    (X_M + COL_T / 2.0 + 1.0, Y_POST_F, SHELF_Z2), (X_M + COL_T / 2.0 + 1.0, Y_POST_B, SHELF_Z2),
+    (X_R - COL_T / 2.0 - 1.0, Y_POST_F, SHELF_Z2), (X_R - COL_T / 2.0 - 1.0, Y_POST_B, SHELF_Z2)
   ],
   group="shelves/upper/pins", name="pin_upper")
 
 slats_upper = inst(_slat_proto,
   at=[
-    (X_BAY_L, Y_SLAT_0, _z2_slat), (X_BAY_L, Y_SLAT_1, _z2_slat), (X_BAY_L, Y_SLAT_2, _z2_slat), (X_BAY_L, Y_SLAT_3, _z2_slat),
-    (X_BAY_R, Y_SLAT_0, _z2_slat), (X_BAY_R, Y_SLAT_1, _z2_slat), (X_BAY_R, Y_SLAT_2, _z2_slat), (X_BAY_R, Y_SLAT_3, _z2_slat)
+    (X_BAY_L, Y_SLAT_0, _z2_slat), (X_BAY_L, Y_SLAT_1, _z2_slat), (X_BAY_L, Y_SLAT_2, _z2_slat),
+    (X_BAY_R, Y_SLAT_0, _z2_slat), (X_BAY_R, Y_SLAT_1, _z2_slat), (X_BAY_R, Y_SLAT_2, _z2_slat)
   ],
   group="shelves/upper", name="slat_upper")

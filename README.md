@@ -20,7 +20,7 @@ Derived dimensions at `SILL_LEN = 1180 mm`:
 
 - Bay width: `BAY_W = (SILL_LEN - 3 * 20) / 2 = 560 mm`.
 - Slat length: `SLAT_L = BAY_W - 2 = 558 mm` (1 mm clearance at each end).
-- Slat spacing across 180 mm depth: four 18 x 34 mm pine slats laid flat (34 mm wide, 18 mm thick) with three 14.7 mm gaps (`(180 - 4 * 34) / 3 = 14.67 mm`).
+- Slat spacing across 180 mm depth: three 25 x 10.5 mm pine stripwood slats laid flat (one at the front edge, one centred, one at the back edge) with two 52.5 mm gaps (`(180 - 3 * 25) / 2 = 52.5 mm`).
 - Column depth: 180 mm, placed 5 mm off the glass and 5 mm back from the front lip of the 190 mm sill.
 - Overall height: 431 mm for LOW (3 ladder segments, 384 mm of column plus 17 mm foot/pad and 30 mm top cap), 687 mm for TALL (5 ladder segments, 640 mm of column plus foot/pad and top cap).
 
@@ -47,8 +47,8 @@ User parameters sit at the top of `model/rack.sculta` (all units in millimetres)
 | `COL_T` | `20.0` | Column thickness along the sill (20 x 20 mm front and back posts). |
 | `SEG_H` | `128.0` | Height of one ladder segment (4 rows of the 32 mm pitch). |
 | `SEGMENTS` | `5` | Stacked segments per column (`3` for LOW, `5` for TALL). |
-| `SLAT_W` | `34.0` | Planed pine slat width (laid flat). |
-| `SLAT_T` | `18.0` | Planed pine slat thickness. |
+| `SLAT_W` | `25.0` | Planed pine stripwood width (laid flat). |
+| `SLAT_T` | `10.5` | Planed pine stripwood thickness. |
 | `SHELF_Z1` | `233.0` | Lower shelf pin height (segment 1, row 2). |
 | `SHELF_Z2` | `489.0` | Upper shelf pin height (segment 3, row 2). |
 
@@ -65,12 +65,12 @@ All printed parts are laid flat on `Z = 0` in `out/print/` and verified to fit i
 | `top-cap-mid.3mf` | 40.0 x 184.0 x 30.0 | Upside down on flat top face, glass tab pointing up | 105.9 | 1 | 1 | ~74 g |
 | `top-cap-left.3mf` | 44.0 x 184.0 x 30.0 | Upside down on flat top face, both tabs pointing up | 110.4 | 1 | 1 | ~77 g |
 | `top-cap-right.3mf` | 44.0 x 184.0 x 30.0 | Upside down on flat top face, both tabs pointing up | 110.4 | 1 | 1 | ~77 g |
-| `slat-holder.3mf` | 24.0 x 180.0 x 21.0 | Flat on pocket floor (`Z = 0`), comb teeth pointing up | 49.5 | 4 | 8 | ~35 g each |
+| `slat-holder.3mf` | 18.0 x 180.0 x 24.0 | Flat on post-mating face (`X = 0`), pin bores vertical | 28.8 | 4 | 8 | ~20 g each |
 
 Total printed parts, filament, and approximate print time (PETG 1.27 g/cm^3 at ~55% effective fill on a 256 x 256 printer):
 
-- LOW: 19 printed parts, ~1.23 kg PETG (~1.5 spools), ~17 to 22 hours total.
-- TALL: 29 printed parts, ~1.86 kg PETG (~2 spools), ~25 to 32 hours total.
+- LOW: 19 printed parts, ~1.17 kg PETG (~1.5 spools), ~16 to 21 hours total.
+- TALL: 29 printed parts, ~1.75 kg PETG (~2 spools), ~23 to 30 hours total.
 
 Recommended PETG slicer settings (0.4 mm nozzle):
 
@@ -85,25 +85,27 @@ Recommended PETG slicer settings (0.4 mm nozzle):
 
 | Item | Spec | Qty (LOW) | Qty (TALL) | Why not printed |
 | --- | --- | --- | --- | --- |
-| Planed pine batten | 18 x 34 mm PAR pine (see cut list) | 5.0 m (two 2.4 m or three 1.8 m lengths) | 9.6 m (four 2.4 m lengths) | A printed shelf cannot span ~558 mm on a 256 mm bed. |
+| [Smooth planed pine stripwood](https://www.diy.com/departments/smooth-planed-pine-stripwood-l-2-4m-w-25mm-t-10-5mm/1793516_BQ.prd) | 2.4 m x 25 mm x 10.5 mm (B&Q `1793516_BQ`) | 2 lengths (4.8 m) | 3 lengths (7.2 m) | A printed shelf cannot span ~558 mm on a 256 mm bed. |
 | Water-based varnish | Matte clear interior water-based varnish | 1 small tin | 1 small tin | Seals the pine slats against watering spills and pot condensation. |
 | M4 joint bolts | M4 x 20 mm button-head or pan-head stainless | 24 | 36 | Metal bolts clamp the mortise-and-tenon joints tightly without creeping under load. |
 | M4 hex nuts | M4 stainless hex nuts (7 mm across flats) | 24 | 36 | Pairs with the M4 joint bolts in the printed hex nut traps. |
-| Wood screws (slats) | 3.5 x 16 mm countersunk wood screws | 16 | 32 | Screws up through each slat holder pocket floor into the pine so the slats brace the rack laterally. |
-| Steel shelf pins | 5 x 24 mm stainless dowel pins | 8 | 16 | Steel carries shear load from wet ceramic pots without plastic creep. |
+| Wood screws (slats) | 3.0 x 10 mm countersunk wood screws | 12 | 24 | Screws up through the 3 mm pocket floor (7 mm into the 10.5 mm slat, never through it) so the slats brace the rack laterally. |
+| Steel shelf pins | 5 x 20 mm stainless dowel pins | 8 | 16 | Steel carries shear load from wet ceramic pots without plastic creep. |
 | Stick-on foot pads | 2.5 mm thick rubber or felt strip, 18 x 164 mm | 3 | 3 | Soft rubber or felt grips the sill and cushions weight better than rigid PETG. |
 | Glass adhesive pads | 3M VHB 4910 clear, 1 mm thick, 40 x 30 mm | 3 | 3 | Pressure-sensitive tape bonds reliably to clean glazing. |
 | Side wall strips | Removable Command-type strips, 40 x 30 mm | 2 | 2 | Stretch-release adhesive removes cleanly without peeling paint off side reveal walls. |
 
-## Pine slat cut list
+## Pine slat cut list and load check
 
-At the default `SILL_LEN = 1180 mm`, `BAY_W` is 560 mm and `SLAT_L` is 558 mm. If you change `SILL_LEN`, recalculate `BAY_W = (SILL_LEN - 60) / 2` and `SLAT_L = BAY_W - 2`.
+At the default `SILL_LEN = 1180 mm`, `BAY_W = (SILL_LEN - 60) / 2 = 560 mm` and `SLAT_L = BAY_W - 2 = 558 mm`. Each 2.4 m length of [B&Q 25 x 10.5 mm pine stripwood](https://www.diy.com/departments/smooth-planed-pine-stripwood-l-2-4m-w-25mm-t-10-5mm/1793516_BQ.prd) yields 4 slats of 558 mm (`4 x 558 = 2232 mm`, leaving 168 mm for saw kerf and trim).
 
-| Part | Material | Dimensions (mm) | Qty (LOW) | Qty (TALL) | Total net length |
+| Part | Material | Dimensions (mm) | Qty (LOW) | Qty (TALL) | 2.4 m lengths to buy |
 | --- | --- | --- | --- | --- | --- |
-| Shelf slats | 18 x 34 mm planed pine | 558 x 34 x 18 | 8 (2 shelves) | 16 (4 shelves) | 4.46 m (LOW) / 8.93 m (TALL) |
+| Shelf slats | 25 x 10.5 mm planed pine stripwood | `(SILL_LEN - 60) / 2 - 2` (558) x 25 x 10.5 | 6 (2 shelves) | 12 (4 shelves) | 2 (LOW) / 3 (TALL) |
 
-Allow extra batten length for saw kerf and offcuts (buy at least 5.0 m for LOW or four 2.4 m battens = 9.6 m for TALL). Sand the cut ends and seal all four faces of every slat with two coats of matte water-based varnish before assembly.
+Load check for a 558 mm span (pine elastic modulus ~9 GPa): 5 kg spread across a shelf of three slats produces about 1.7 mm of initial sag, or roughly 3 to 4 mm after long-term creep, with bending stress around 2.5 MPa against ~40 MPa for pine. A single 1 kg pot at midspan resting on two slats sags under 1 mm. Keep each shelf to about 5 kg.
+
+Sand the cut ends and seal all four faces of every slat with two coats of matte water-based varnish before assembly.
 
 ## Adjusting height
 
@@ -128,13 +130,13 @@ Side reveal tabs (integrated 40 x 30 mm side face on `top-cap-left` and `top-cap
 ## Assembly steps
 
 1. Print all parts in PETG from `out/print/` with no supports.
-2. Cut the 18 x 34 mm pine slats to `SLAT_L` (558 mm at default `SILL_LEN`), sand the cut ends, and apply two coats of matte water-based varnish. Let the varnish cure fully.
+2. Cut the 25 x 10.5 mm pine stripwood slats to `SLAT_L` (558 mm at default `SILL_LEN`), sand the cut ends, and apply two coats of matte water-based varnish. Let the varnish cure fully.
 3. Press an M4 hex nut into the two recessed hex nut traps on the inner post faces of every ladder segment and every top cap.
 4. Stick a 2.5 mm rubber or felt pad into the underside recess of each `column-foot`.
 5. Stack `SEGMENTS` ladder segments (3 for LOW, 5 for TALL) onto each foot's tenons and lock every joint with two M4 x 20 mm bolts (one front, one back). Tighten until snug without crushing the PETG cheeks.
 6. Seat `top-cap-left`, `top-cap-mid`, and `top-cap-right` onto the top tenons of the three columns and lock each cap with two M4 x 20 mm bolts. The back bolt head recesses inside the 4 mm glass tab counterbore so the VHB pad sits flat.
-7. Plug two 5 mm steel pins into the front and back posts at each shelf end (4 pins per shelf) and slide a `slat-holder` onto each pair of pins.
-8. Lay four varnished pine slats into the comb pockets of each pair of holders and drive a 3.5 x 16 mm wood screw up through each countersunk pocket floor hole into the slat (4 screws per holder, 8 per shelf). Pre-drill 2 mm pilot holes so the pine ends do not split.
+7. Plug two 5 x 20 mm steel pins into the front and back posts at each shelf end (4 pins per shelf) and slide a `slat-holder` onto each pair of pins.
+8. Lay three varnished pine slats into the pockets of each pair of holders and drive a 3.0 x 10 mm countersunk wood screw up through each 3 mm pocket floor hole into the slat (3 screws per holder, 6 per shelf). Pre-drill 1.5 mm pilot holes 6 mm deep so the thin pine ends do not split.
 9. Set the assembled rack on the sill 5 mm off the glass, bond the VHB glass pads and Command side strips, and wait 24 hours before placing potted plants in drip trays on the slatted shelves.
 
 ## Regenerating CAD, print files, and renders

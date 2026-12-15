@@ -50,7 +50,7 @@ export_print_part "column-foot"    "_foot_proto | rot(0, 90, 0)"
 export_print_part "top-cap-mid"    "_cap_mid_proto | rot(180, 0, 0)"
 export_print_part "top-cap-left"   "_cap_left_proto | rot(180, 0, 0)"
 export_print_part "top-cap-right"  "_cap_right_proto | rot(180, 0, 0)"
-export_print_part "slat-holder"    "_slat_holder_proto"
+export_print_part "slat-holder"    "_slat_holder_proto | rot(0, -90, 0)"
 
 echo "=== 2/5 Bed-size (<= ${MAX_BED_MM} mm), volume, & manifold inspect check on out/print/*.stl ==="
 for stl in out/print/*.stl; do
