@@ -1,0 +1,307 @@
+# Kingly Window Plant Rack — Parametric Sculta Model
+# Freestanding, height-adjustable, no-drill modular plant rack for a deep windowsill.
+# All dimensions in mm (Z-up, Z=0 is sill top surface, Y=+95 is window glass plane).
+units("mm")
+
+# =============================================================================
+# USER PARAMETERS (edit these and re-run: bash scripts/build.sh)
+# =============================================================================
+SILL_LEN = 1180.0       # ESTIMATED from photo scale — MEASURE before cutting!
+SILL_DEPTH = 190.0      # Measured: 19 cm
+GLASS_GAP = 5.0         # Back face of uprights set 5 mm off the glass
+UPRIGHT_D = 180.0       # Upright depth (18 mm birch plywood)
+PLY_T = 18.0            # Birch plywood thickness
+FOOT_T = 2.0            # Rubber foot pad thickness under each upright
+
+BASE_H = 420.0          # Base upright module height
+EXT_H = 300.0           # Optional extension upright module height
+USE_EXT = 1             # 1 = TALL (base + extension), 0 = LOW (base only; see build.sh)
+
+# 32 mm system shelf-pin grid
+PIN_DIA = 5.0           # Shelf-pin hole diameter
+PIN_PITCH = 32.0        # Vertical hole pitch
+PIN_Z0 = 96.0           # First hole height above sill (Z=0)
+PIN_EDGE = 37.0         # Distance from front and back upright edges
+
+# Shelf configuration (must align with 32 mm pin rows: 96 + k*32)
+SHELF_T = 8.0           # Clear cast acrylic thickness
+SHELF_CLEAR = 2.0       # Total length clearance per bay (1 mm each end)
+SHELF_Z1 = 224.0        # Lower shelf pin row (96 + 4*32 = 224 mm)
+SHELF_Z2 = 480.0        # Upper shelf pin row (96 + 12*32 = 480 mm)
+
+# Back rails (18x40 pine at glass-side edge)
+RAIL_T = 18.0
+RAIL_H = 40.0
+RAIL_BOT_Z0 = 60.0      # Bottom rail starts 60 mm above sill
+
+# Modular joint hardware
+DOWEL_DIA = 8.0
+DOWEL_Y = 45.0          # Two dowels per upright at Y = +/-45 mm
+SPLICE_T = 3.0          # 3 mm aluminium splice plate
+SPLICE_W = 80.0         # Width along Y (clears pin columns at Y = +/-53 mm)
+SPLICE_H = 44.0         # Height along Z (clears adjacent pin rows at 384 and 448)
+
+# =============================================================================
+# DERIVED DIMENSIONS
+# =============================================================================
+BAY_W = (SILL_LEN - 3.0 * PLY_T) / 2.0      # 563.0 mm at SILL_LEN=1180
+SHELF_L = BAY_W - SHELF_CLEAR               # 561.0 mm at SILL_LEN=1180
+
+X_L = -SILL_LEN / 2.0 + PLY_T / 2.0         # Left upright center (-581)
+X_M = 0.0                                   # Middle upright center (0)
+X_R = SILL_LEN / 2.0 - PLY_T / 2.0          # Right upright center (+581)
+
+X_BAY_L = -(BAY_W + PLY_T) / 2.0            # Left bay center (-290.5)
+X_BAY_R = +(BAY_W + PLY_T) / 2.0            # Right bay center (+290.5)
+
+Y_BACK = SILL_DEPTH / 2.0 - GLASS_GAP       # Upright back face (+90)
+Y_FRONT = Y_BACK - UPRIGHT_D                # Upright front face (-90)
+Y_CTR = (Y_BACK + Y_FRONT) / 2.0            # Upright Y center (0)
+
+Y_PIN_F = Y_FRONT + PIN_EDGE                # Front pin column (-53)
+Y_PIN_B = Y_BACK - PIN_EDGE                 # Back pin column (+53)
+Y_RAIL = Y_BACK - RAIL_T / 2.0              # Back rail Y center (+81)
+
+Z_JOINT = FOOT_T + BASE_H                   # Base/extension seam (422)
+Z_TOP = FOOT_T + BASE_H + USE_EXT * EXT_H   # Active top of rack (422 or 722)
+
+# =============================================================================
+# REUSABLE GEOMETRY HELPERS (local _names excluded from scene exports)
+# =============================================================================
+_pin_r = PIN_DIA / 2.0
+_dowel_r = DOWEL_DIA / 2.0
+
+# Shelf-pin hole Z coordinates (base: 96..384, extension: 448..672)
+_base_pin_zs = [PIN_Z0 + i * PIN_PITCH for i in range(10)]
+_ext_pin_zs = [448.0 + i * PIN_PITCH for i in range(8)]
+
+# Cutters for blind shelf-pin holes
+_pin_cut_end = cyl(_pin_r, 12.0, segs=20, axis=x)
+_pin_cut_mid = cyl(_pin_r, 10.0, segs=20, axis=x)
+_dowel_cut = cyl(_dowel_r, 23.0, segs=24)
+
+# Build a base upright at x_c (side: -1 = left end, 0 = middle, +1 = right end)
+def make_base_upright(x_c, side) = box(PLY_T, UPRIGHT_D, BASE_H, at=(x_c, Y_CTR, FOOT_T + BASE_H / 2.0))
+  | cut(_dowel_cut, at=[(x_c, -DOWEL_Y, Z_JOINT - 9.5), (x_c, DOWEL_Y, Z_JOINT - 9.5)])
+
+def make_ext_upright(x_c) = box(PLY_T, UPRIGHT_D, EXT_H, at=(x_c, Y_CTR, Z_JOINT + EXT_H / 2.0))
+  | cut(_dowel_cut, at=[(x_c, -DOWEL_Y, Z_JOINT + 9.5), (x_c, DOWEL_Y, Z_JOINT + 9.5)])
+
+# Splice plate prototype (3 mm aluminium flat bar with 4 screw holes)
+_splice_proto = box(SPLICE_T, SPLICE_W, SPLICE_H)
+  | cut(cyl(2.25, SPLICE_T + 4.0, segs=20, axis=x), at=[
+      (0, -25.0, -11.0), (0, 25.0, -11.0),
+      (0, -25.0,  11.0), (0, 25.0,  11.0)
+    ])
+  | mat("aluminium", color=(0.76, 0.79, 0.82), metallic=0.88, roughness=0.28)
+
+# Shelf pin prototype (5 mm steel pin with 0.1 mm radial clearance in holes)
+_shelf_pin_proto = cyl(2.4, 15.0, segs=20, axis=x)
+  | mat("steel_pin", color=(0.68, 0.71, 0.75), metallic=0.90, roughness=0.25)
+
+# Dowel prototype (8 mm hardwood dowel with 0.1 mm radial clearance)
+_dowel_proto = cyl(3.9, 39.0, segs=24)
+  | mat("beech_dowel", color=(0.76, 0.60, 0.40), roughness=0.65)
+
+# Anti-tip PETG L-bracket (matches model/tab-bracket.sculta exactly)
+_tb_adh = box(40.0, 4.0, 30.0, at=(20.0, 2.0, 15.0))
+_tb_leg = box(18.0, 18.5, 4.0, at=(9.0, 12.75, 2.0))
+_tb_rib_prof = [(3.5, 3.5), (18.0, 3.5), (3.5, 18.0)]
+_tb_rib_l = extrude2d(_tb_rib_prof, 0, 3.0) | rot(90, 0, 0) | rot(0, 0, 90)
+_tb_rib_r = extrude2d(_tb_rib_prof, 0, 3.0) | rot(90, 0, 0) | rot(0, 0, 90) | move(15.0, 0, 0)
+_tb_proto = _tb_adh
+  | add(_tb_leg)
+  | add(_tb_rib_l)
+  | add(_tb_rib_r)
+  | cut(cyl(2.25, 8.0, segs=24, at=(9.0, 13.0, 2.0)))
+  | mat("petg_white", color=(0.90, 0.91, 0.92), roughness=0.42)
+
+# Mirrored right-hand PETG L-bracket (screw leg at X=22..40; mirror in slicer when printing)
+_tb_leg_m = box(18.0, 18.5, 4.0, at=(31.0, 12.75, 2.0))
+_tb_rib_ml = extrude2d(_tb_rib_prof, 0, 3.0) | rot(90, 0, 0) | rot(0, 0, 90) | move(22.0, 0, 0)
+_tb_rib_mr = extrude2d(_tb_rib_prof, 0, 3.0) | rot(90, 0, 0) | rot(0, 0, 90) | move(37.0, 0, 0)
+_tb_proto_mir = _tb_adh
+  | add(_tb_leg_m)
+  | add(_tb_rib_ml)
+  | add(_tb_rib_mr)
+  | cut(cyl(2.25, 8.0, segs=24, at=(31.0, 13.0, 2.0)))
+  | mat("petg_white", color=(0.90, 0.91, 0.92), roughness=0.42)
+
+# =============================================================================
+# 1. RUBBER FEET PADS (2 mm under each upright)
+# =============================================================================
+_foot_proto = box(PLY_T, UPRIGHT_D - 4.0, FOOT_T)
+  | mat("rubber_foot", color=(0.14, 0.14, 0.15), roughness=0.88)
+
+feet = inst(_foot_proto,
+  at=[(X_L, Y_CTR, FOOT_T / 2.0), (X_M, Y_CTR, FOOT_T / 2.0), (X_R, Y_CTR, FOOT_T / 2.0)],
+  group="base/feet", name="foot")
+
+# =============================================================================
+# 2. BASE UPRIGHTS (18 mm birch plywood, 420 mm tall, with pin & dowel holes)
+# =============================================================================
+_l_base_holes = [(X_L + PLY_T / 2.0 - 4.0, Y_PIN_F, z) for z in _base_pin_zs] + [(X_L + PLY_T / 2.0 - 4.0, Y_PIN_B, z) for z in _base_pin_zs]
+_r_base_holes = [(X_R - PLY_T / 2.0 + 4.0, Y_PIN_F, z) for z in _base_pin_zs] + [(X_R - PLY_T / 2.0 + 4.0, Y_PIN_B, z) for z in _base_pin_zs]
+_m_base_holes = [(X_M - 6.0, Y_PIN_F, z) for z in _base_pin_zs] + [(X_M - 6.0, Y_PIN_B, z) for z in _base_pin_zs] + [(X_M + 6.0, Y_PIN_F, z) for z in _base_pin_zs] + [(X_M + 6.0, Y_PIN_B, z) for z in _base_pin_zs]
+
+upright_base_l = make_base_upright(X_L, -1)
+  | cut(_pin_cut_end, at=_l_base_holes)
+  | mat("birch_ply", color=(0.86, 0.77, 0.62), roughness=0.58)
+  | group("base/uprights")
+
+upright_base_m = make_base_upright(X_M, 0)
+  | cut(_pin_cut_mid, at=_m_base_holes)
+  | mat("birch_ply", color=(0.86, 0.77, 0.62), roughness=0.58)
+  | group("base/uprights")
+
+upright_base_r = make_base_upright(X_R, 1)
+  | cut(_pin_cut_end, at=_r_base_holes)
+  | mat("birch_ply", color=(0.86, 0.77, 0.62), roughness=0.58)
+  | group("base/uprights")
+
+# =============================================================================
+# 3. BASE BACK RAILS (18x40 pine: bottom at Z=60..100, base top at Z=382..422)
+# =============================================================================
+_rail_proto = box(BAY_W, RAIL_T, RAIL_H)
+  | mat("pine_rail", color=(0.82, 0.69, 0.49), roughness=0.62)
+
+rails_base = inst(_rail_proto,
+  at=[
+    (X_BAY_L, Y_RAIL, RAIL_BOT_Z0 + RAIL_H / 2.0),
+    (X_BAY_R, Y_RAIL, RAIL_BOT_Z0 + RAIL_H / 2.0),
+    (X_BAY_L, Y_RAIL, Z_JOINT - RAIL_H / 2.0),
+    (X_BAY_R, Y_RAIL, Z_JOINT - RAIL_H / 2.0)
+  ],
+  group="base/rails", name="rail_base")
+
+# =============================================================================
+# 4. LOWER SHELF TIER (8 mm clear cast acrylic at Z=224 pin row + 8 steel pins)
+# =============================================================================
+_shelf_proto = box(SHELF_L, UPRIGHT_D, SHELF_T)
+  | mat("clear_acrylic", color=(0.86, 0.95, 0.98, 0.35), roughness=0.08, transmission=0.85, ior=1.49)
+
+shelves_lower = inst(_shelf_proto,
+  at=[
+    (X_BAY_L, Y_CTR, SHELF_Z1 + 2.4 + SHELF_T / 2.0),
+    (X_BAY_R, Y_CTR, SHELF_Z1 + 2.4 + SHELF_T / 2.0)
+  ],
+  group="base/shelves", name="shelf_lower")
+
+pins_lower = inst(_shelf_pin_proto,
+  at=[
+    (X_L + PLY_T / 2.0 + 0.5, Y_PIN_F, SHELF_Z1), (X_L + PLY_T / 2.0 + 0.5, Y_PIN_B, SHELF_Z1),
+    (X_M - PLY_T / 2.0 - 0.5, Y_PIN_F, SHELF_Z1), (X_M - PLY_T / 2.0 - 0.5, Y_PIN_B, SHELF_Z1),
+    (X_M + PLY_T / 2.0 + 0.5, Y_PIN_F, SHELF_Z1), (X_M + PLY_T / 2.0 + 0.5, Y_PIN_B, SHELF_Z1),
+    (X_R - PLY_T / 2.0 - 0.5, Y_PIN_F, SHELF_Z1), (X_R - PLY_T / 2.0 - 0.5, Y_PIN_B, SHELF_Z1)
+  ],
+  group="base/pins", name="pin_lower")
+
+# =============================================================================
+# 5. EXTENSION MODULE (300 mm uprights, 8 mm dowels, 3 mm alu splice plates,
+#    top rails, upper acrylic shelves & pins)
+# =============================================================================
+_l_ext_holes = [(X_L + PLY_T / 2.0 - 4.0, Y_PIN_F, z) for z in _ext_pin_zs] + [(X_L + PLY_T / 2.0 - 4.0, Y_PIN_B, z) for z in _ext_pin_zs]
+_r_ext_holes = [(X_R - PLY_T / 2.0 + 4.0, Y_PIN_F, z) for z in _ext_pin_zs] + [(X_R - PLY_T / 2.0 + 4.0, Y_PIN_B, z) for z in _ext_pin_zs]
+_m_ext_holes = [(X_M - 6.0, Y_PIN_F, z) for z in _ext_pin_zs] + [(X_M - 6.0, Y_PIN_B, z) for z in _ext_pin_zs] + [(X_M + 6.0, Y_PIN_F, z) for z in _ext_pin_zs] + [(X_M + 6.0, Y_PIN_B, z) for z in _ext_pin_zs]
+
+upright_ext_l = make_ext_upright(X_L)
+  | cut(_pin_cut_end, at=_l_ext_holes)
+  | mat("birch_ply", color=(0.86, 0.77, 0.62), roughness=0.58)
+  | group("extension/uprights")
+
+upright_ext_m = make_ext_upright(X_M)
+  | cut(_pin_cut_mid, at=_m_ext_holes)
+  | mat("birch_ply", color=(0.86, 0.77, 0.62), roughness=0.58)
+  | group("extension/uprights")
+
+upright_ext_r = make_ext_upright(X_R)
+  | cut(_pin_cut_end, at=_r_ext_holes)
+  | mat("birch_ply", color=(0.86, 0.77, 0.62), roughness=0.58)
+  | group("extension/uprights")
+
+dowels_ext = inst(_dowel_proto,
+  at=[
+    (X_L, -DOWEL_Y, Z_JOINT), (X_L, DOWEL_Y, Z_JOINT),
+    (X_M, -DOWEL_Y, Z_JOINT), (X_M, DOWEL_Y, Z_JOINT),
+    (X_R, -DOWEL_Y, Z_JOINT), (X_R, DOWEL_Y, Z_JOINT)
+  ],
+  group="extension/hardware", name="dowel")
+
+splices_ext = inst(_splice_proto,
+  at=[
+    (X_L - PLY_T / 2.0 - SPLICE_T / 2.0, Y_CTR, Z_JOINT),
+    (X_L + PLY_T / 2.0 + SPLICE_T / 2.0, Y_CTR, Z_JOINT),
+    (X_M - PLY_T / 2.0 - SPLICE_T / 2.0, Y_CTR, Z_JOINT),
+    (X_M + PLY_T / 2.0 + SPLICE_T / 2.0, Y_CTR, Z_JOINT),
+    (X_R - PLY_T / 2.0 - SPLICE_T / 2.0, Y_CTR, Z_JOINT),
+    (X_R + PLY_T / 2.0 + SPLICE_T / 2.0, Y_CTR, Z_JOINT)
+  ],
+  group="extension/hardware", name="splice_plate")
+
+rails_ext = inst(_rail_proto,
+  at=[
+    (X_BAY_L, Y_RAIL, Z_JOINT + EXT_H - RAIL_H / 2.0),
+    (X_BAY_R, Y_RAIL, Z_JOINT + EXT_H - RAIL_H / 2.0)
+  ],
+  group="extension/rails", name="rail_ext")
+
+shelves_upper = inst(_shelf_proto,
+  at=[
+    (X_BAY_L, Y_CTR, SHELF_Z2 + 2.4 + SHELF_T / 2.0),
+    (X_BAY_R, Y_CTR, SHELF_Z2 + 2.4 + SHELF_T / 2.0)
+  ],
+  group="extension/shelves", name="shelf_upper")
+
+pins_upper = inst(_shelf_pin_proto,
+  at=[
+    (X_L + PLY_T / 2.0 + 0.5, Y_PIN_F, SHELF_Z2), (X_L + PLY_T / 2.0 + 0.5, Y_PIN_B, SHELF_Z2),
+    (X_M - PLY_T / 2.0 - 0.5, Y_PIN_F, SHELF_Z2), (X_M - PLY_T / 2.0 - 0.5, Y_PIN_B, SHELF_Z2),
+    (X_M + PLY_T / 2.0 + 0.5, Y_PIN_F, SHELF_Z2), (X_M + PLY_T / 2.0 + 0.5, Y_PIN_B, SHELF_Z2),
+    (X_R - PLY_T / 2.0 - 0.5, Y_PIN_F, SHELF_Z2), (X_R - PLY_T / 2.0 - 0.5, Y_PIN_B, SHELF_Z2)
+  ],
+  group="extension/pins", name="pin_upper")
+
+# =============================================================================
+# 6. ANTI-TIP FASTENING TABS (at active top Z_TOP: 3 glass + 2 side reveal)
+# =============================================================================
+# All 5 brackets mount flat on the top edge of the uprights (Z=Z_TOP..Z_TOP+4)
+# with their 40x30 adhesive face rising vertically (Z=Z_TOP..Z_TOP+30) and
+# stiffening ribs cleanly in the open air above the upright.
+
+# Glass tabs: 40x30 face at Y=+94 (+1 mm VHB pad to glass at Y=+95)
+glass_tab_l = _tb_proto_mir | rot(0, 0, 180) | move(X_L - PLY_T / 2.0 + 40.0, Y_BACK + 4.0, Z_TOP)
+  | group("fastening/glass_tabs")
+
+glass_tab_m = _tb_proto_mir | rot(0, 0, 180) | move(X_M - PLY_T / 2.0 + 40.0, Y_BACK + 4.0, Z_TOP)
+  | group("fastening/glass_tabs")
+
+glass_tab_r = _tb_proto | rot(0, 0, 180) | move(X_R + PLY_T / 2.0, Y_BACK + 4.0, Z_TOP)
+  | group("fastening/glass_tabs")
+
+_vhb_proto = box(40.0, 1.0, 30.0)
+  | mat("vhb_4910", color=(0.82, 0.90, 0.95, 0.45), roughness=0.15)
+
+vhb_pads = inst(_vhb_proto,
+  at=[
+    (X_L - PLY_T / 2.0 + 20.0, Y_BACK + 4.5, Z_TOP + 15.0),
+    (X_M - PLY_T / 2.0 + 20.0, Y_BACK + 4.5, Z_TOP + 15.0),
+    (X_R + PLY_T / 2.0 - 20.0, Y_BACK + 4.5, Z_TOP + 15.0)
+  ],
+  group="fastening/glass_tabs", name="vhb_pad")
+
+# Side reveal tabs: mount on front-top of end uprights, 40x30 face toward side wall
+side_tab_l = _tb_proto_mir | rot(0, 0, -90) | move(X_L - PLY_T / 2.0 - 4.0, Y_FRONT + 40.0, Z_TOP)
+  | group("fastening/side_tabs")
+
+side_tab_r = _tb_proto | rot(0, 0, 90) | move(X_R + PLY_T / 2.0 + 4.0, Y_FRONT, Z_TOP)
+  | group("fastening/side_tabs")
+
+_cmd_proto = box(1.0, 40.0, 30.0)
+  | mat("command_strip", color=(0.96, 0.96, 0.94), roughness=0.65)
+
+command_strips = inst(_cmd_proto,
+  at=[
+    (X_L - PLY_T / 2.0 - 4.5, Y_FRONT + 20.0, Z_TOP + 15.0),
+    (X_R + PLY_T / 2.0 + 4.5, Y_FRONT + 20.0, Z_TOP + 15.0)
+  ],
+  group="fastening/side_tabs", name="command_strip")

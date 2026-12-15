@@ -1,0 +1,16 @@
+# Render-only context geometry (sill slab + existing metal water tray).
+# Appended to model/rack.sculta ONLY for out/rack-tall-context.png (never exported to CAD).
+
+# Grey windowsill slab: 190 mm deep, 20 mm thick, Z = -20..0
+context_sill = box(SILL_LEN + 60.0, SILL_DEPTH, 20.0, at=(0.0, 0.0, -10.0))
+  | mat("sill_grey", color=(0.68, 0.69, 0.70), roughness=0.75)
+  | group("context")
+
+# Existing galvanized metal water tray: 335 x 135 x 80 mm (depth estimated from the photo) sitting on the sill in right bay
+# Positioned flush in front of the bottom back rail (Y=+72) so it does not clip the rail.
+context_tray = box(335.0, 135.0, 80.0, z0=0.0)
+  | bevel(vertical, 14.0, segs=4)
+  | shell(2.0, open_top=true)
+  | move(X_BAY_R, -10.0, 0.0)
+  | mat("galv_tray", color=(0.64, 0.68, 0.72), metallic=0.75, roughness=0.35)
+  | group("context")
